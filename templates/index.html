@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriVision — Smart Visual Nutrition</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;          /* Warm Off-White */
+      --surface: #FFFFFF;     /* Crisp Card White */
+      --border: #E2E0D8;      /* Subtle Stone Border */
+      --olive: #556B2F;       /* Primary Olive Green */
+      --olive-dark: #3E4F22;  /* Deep Olive Hover */
+      --olive-soft: #EEF1E6;  /* Pale Sage Tint */
+      --text: #22261D;        /* Charcoal Olive Ink */
+      --muted: #686E5E;       /* Muted Sage Gray */
+      --accent-warn: #A65E2E; /* Warm Terracotta for indulgent alerts */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Auth Screen */
+    .auth-wrap {
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+    }
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 36px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(45, 55, 30, 0.05);
+    }
+    .brand { font-size: 1.5rem; font-weight: 700; color: var(--olive); letter-spacing: -0.5px; margin-bottom: 4px; }
+    .sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 24px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    input[type="text"], input[type="password"], input[type="number"], input[type="file"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-size: 0.92rem; margin-bottom: 16px;
+    }
+    input:focus { outline: none; border-color: var(--olive); }
+
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--olive);
+      color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.15s;
+    }
+    .btn:hover { background: var(--olive-dark); }
+    .btn-ghost {
+      background: transparent; color: var(--olive); border: 1px solid var(--border); margin-top: 10px;
+    }
+    .btn-ghost:hover { background: var(--olive-soft); }
+
+    /* Dashboard Layout */
+    .hidden { display: none !important; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .badge-group { display: flex; align-items: center; gap: 12px; }
+    .pill {
+      background: var(--olive-soft); color: var(--olive-dark); padding: 6px 14px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600; border: 1px solid #D8DFC8;
+    }
+    .container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
+
+    .reminder-bar {
+      background: var(--olive-soft); border-left: 4px solid var(--olive);
+      padding: 14px 18px; border-radius: 10px; margin-bottom: 24px; font-size: 0.9rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; box-shadow: 0 4px 14px rgba(45, 55, 30, 0.03);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 16px; color: var(--text); }
+
+    /* Nutrition Facts Box */
+    .facts-box {
+      border: 1.5px solid var(--text); border-radius: 10px; padding: 14px; margin-top: 16px;
+      background: var(--bg);
+    }
+    .facts-header { border-bottom: 4px solid var(--text); padding-bottom: 6px; margin-bottom: 8px; }
+    .facts-row {
+      display: flex; justify-content: space-between; padding: 5px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .facts-row:last-child { border-bottom: none; }
+
+    /* Weekly Stats & Chart */
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--olive); }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .chart { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding-top: 16px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar { width: 100%; max-width: 32px; background: var(--olive); border-radius: 6px 6px 0 0; transition: height 0.3s; min-height: 4px; }
+    .bar-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+    .log-list { margin-top: 18px; }
+    .log-item {
+      display: flex; justify-content: space-between; padding: 9px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.86rem;
+    }
+    .tag-healthy { color: var(--olive); font-weight: 600; }
+    .tag-indulgent { color: var(--accent-warn); font-weight: 600; }
+    #previewImg { max-width: 100%; max-height: 180px; border-radius: 10px; margin-bottom: 12px; display: none; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <!-- Login / Register View -->
+  <div id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">NutriVision</div>
+      <div class="sub">Local visual nutrition & healthy habit tracker</div>
+      <label>Username</label>
+      <input type="text" id="usernameInput" placeholder="e.g. legion" />
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" />
+      <button class="btn" onclick="auth('/api/login')">Sign In</button>
+      <button class="btn btn-ghost" onclick="auth('/api/register')">Create Local Account</button>
+      <p id="authErr" style="color:#A65E2E; font-size:0.82rem; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- Main Dashboard View -->
+  <div id="dashView" class="hidden">
+    <header class="topbar">
+      <div class="brand">NutriVision</div>
+      <div class="badge-group">
+        <span class="pill" id="streakBadge">🔥 0-Day Streak</span>
+        <span class="pill" id="titleBadge">🏅 Unranked Beginner</span>
+        <button class="btn btn-ghost" style="width:auto; padding:6px 14px; margin:0;" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="reminder-bar" id="reminderBar">Loading weekly nutritional reminder...</div>
+
+      <div class="grid">
+        <!-- Left: Food Analysis -->
+        <section class="card">
+          <h2>Analyze Food Image</h2>
+          <label>Food Photo</label>
+          <input type="file" id="foodFile" accept="image/*" onchange="previewFile()" />
+          <img id="previewImg" alt="Food preview" />
+          <label>Estimated Portion Weight (grams)</label>
+          <input type="number" id="portionInput" value="150" min="10" max="2000" />
+          <button class="btn" onclick="runPrediction()">Analyze with ResNet18</button>
+
+          <div id="factsPanel" class="facts-box hidden">
+            <div class="facts-header">
+              <strong style="font-size:1.1rem;" id="resFood">—</strong>
+              <div style="font-size:0.8rem; color:var(--muted);" id="resMeta">—</div>
+            </div>
+            <div class="facts-row"><span>Calories</span><strong id="resCal">0 kcal</strong></div>
+            <div class="facts-row"><span>Protein</span><strong id="resProt">0 g</strong></div>
+            <div class="facts-row"><span>Carbohydrates</span><strong id="resCarbs">0 g</strong></div>
+            <div class="facts-row"><span>Total Fat</span><strong id="resFat">0 g</strong></div>
+            <button class="btn" style="margin-top:12px;" onclick="logCurrentMeal()">Log Meal to Daily Habit</button>
+          </div>
+        </section>
+
+        <!-- Right: Weekly Analysis & Streak History -->
+        <section class="card">
+          <h2>7-Day Nutritional Analysis</h2>
+          <div class="stat-row">
+            <div class="stat-box"><div class="stat-val" id="wkCal">0</div><div class="stat-lbl">Weekly kcal</div></div>
+            <div class="stat-box"><div class="stat-val" id="wkProt">0g</div><div class="stat-lbl">Protein</div></div>
+            <div class="stat-box"><div class="stat-val" id="wkCarbs">0g</div><div class="stat-lbl">Carbs</div></div>
+            <div class="stat-box"><div class="stat-val" id="wkFat">0g</div><div class="stat-lbl">Fat</div></div>
+          </div>
+
+          <label>Daily Calorie Intake (Last 7 Days)</label>
+          <div class="chart" id="weekChart"></div>
+
+          <div class="log-list">
+            <label style="margin-top:14px;">Recent Logged Meals</label>
+            <div id="recentLogs"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let lastPrediction = null;
+
+    async function auth(endpoint) {
+      const username = document.getElementById("usernameInput").value;
+      const password = document.getElementById("passwordInput").value;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("authErr").textContent = data.error || "Authentication failed";
+        return;
+      }
+      loadDashboard();
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/dashboard");
+      if (!res.ok) return;
+      const d = await res.json();
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+
+      document.getElementById("streakBadge").textContent = `🔥 ${d.streak}-Day Healthy Streak`;
+      document.getElementById("titleBadge").textContent = `🏅 ${d.title}`;
+      document.getElementById("reminderBar").textContent = d.reminder;
+
+      document.getElementById("wkCal").textContent = `${d.weekly.calories}`;
+      document.getElementById("wkProt").textContent = `${d.weekly.protein}g`;
+      document.getElementById("wkCarbs").textContent = `${d.weekly.carbs}g`;
+      document.getElementById("wkFat").textContent = `${d.weekly.fat}g`;
+
+      // Render 7-day bar chart
+      const chart = document.getElementById("weekChart");
+      const maxCal = Math.max(...d.weekly.days.map(x => x.calories), 1500);
+      chart.innerHTML = d.weekly.days.map(day => {
+        const pct = Math.min(100, Math.round((day.calories / maxCal) * 100));
+        return `<div class="bar-col" title="${day.calories} kcal">
+          <div class="bar" style="height:${Math.max(pct, 4)}%"></div>
+          <div class="bar-lbl">${day.date}</div>
+        </div>`;
+      }).join("");
+
+      // Render recent meal logs
+      const logsEl = document.getElementById("recentLogs");
+      logsEl.innerHTML = d.recent_logs.length ? d.recent_logs.map(m => `
+        <div class="log-item">
+          <span><strong>${m.food_name}</strong> (${m.weight_g}g) — <span class="${m.is_healthy ? 'tag-healthy' : 'tag-indulgent'}">${m.is_healthy ? 'Balanced' : 'Indulgent'}</span></span>
+          <span>${m.calories} kcal · ${m.log_date}</span>
+        </div>
+      `).join("") : `<div style="color:var(--muted); font-size:0.85rem;">No meals logged yet.</div>`;
+    }
+
+    function previewFile() {
+      const file = document.getElementById("foodFile").files[0];
+      if (!file) return;
+      const img = document.getElementById("previewImg");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+    }
+
+    async function runPrediction() {
+      const fileInput = document.getElementById("foodFile");
+      if (!fileInput.files[0]) { alert("Please choose a food image first."); return; }
+
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+      formData.append("weight", document.getElementById("portionInput").value || 150);
+
+      const res = await fetch("/api/predict", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || "Prediction error"); return; }
+
+      lastPrediction = data;
+      document.getElementById("factsPanel").classList.remove("hidden");
+      document.getElementById("resFood").textContent = `${data.food_name} (${data.confidence}%)`;
+      document.getElementById("resMeta").textContent = `Portion: ${data.weight_g}g · ${data.is_healthy ? 'Balanced Choice' : 'High-Calorie / Indulgent'}`;
+      document.getElementById("resCal").textContent = `${data.calories} kcal`;
+      document.getElementById("resProt").textContent = `${data.protein} g`;
+      document.getElementById("resCarbs").textContent = `${data.carbs} g`;
+      document.getElementById("resFat").textContent = `${data.fat} g`;
+    }
+
+    async function logCurrentMeal() {
+      if (!lastPrediction) return;
+      await fetch("/api/log_meal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lastPrediction)
+      });
+      loadDashboard();
+    }
+
+    // Auto-check active session on load
+    loadDashboard();
+  </script>
+</body>
+</html>
